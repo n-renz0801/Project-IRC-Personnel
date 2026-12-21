@@ -899,16 +899,34 @@ def _get_irc8a_report_header():
 
 SIGNATORY_ROLES = {"prepared_by", "checked_by", "approving_authority"}
 
+# These two roles hold ONE date shared by every report page (the tab in the
+# URL is ignored for them). approving_authority only exists on irc8a, so it
+# stays per tab.
+SHARED_SIGNATORY_ROLES = {"prepared_by", "checked_by"}
+SHARED_SIGNATORY_TAB = "_all"
+
 
 def _get_signatory_date(tab_id, role):
-    """Single row per (tab_id, role) holding the calendar-picked date shown
-    under that signatory's position in the report-signatory footer (see
-    ReportSignatoryDate in models.py). Created lazily with a blank date on
-    first access, same convention as _get_preparer() /
-    _get_irc8a_approving_authority() above."""
+    """Row holding the calendar-picked date shown under a signatory's
+    position in the report-signatory footer (see ReportSignatoryDate in
+    models.py). prepared_by / checked_by resolve to a single shared row no
+    matter which tab asks; approving_authority is one row per tab. Created
+    lazily on first access, same convention as _get_preparer() /
+    _get_irc8a_approving_authority() above. A newly created shared row is
+    seeded with the most recent date previously saved for that role on any
+    tab, so dates set before the pages were linked aren't lost."""
+    seed = None
+    if role in SHARED_SIGNATORY_ROLES:
+        tab_id = SHARED_SIGNATORY_TAB
     row = ReportSignatoryDate.query.filter_by(tab_id=tab_id, role=role).first()
     if row is None:
-        row = ReportSignatoryDate(tab_id=tab_id, role=role, date=None)
+        if role in SHARED_SIGNATORY_ROLES:
+            seed = (
+                db.session.query(db.func.max(ReportSignatoryDate.date))
+                .filter(ReportSignatoryDate.role == role)
+                .scalar()
+            )
+        row = ReportSignatoryDate(tab_id=tab_id, role=role, date=seed)
         db.session.add(row)
         db.session.commit()
     return row
@@ -1170,9 +1188,9 @@ def get_signatory_date(tab_id, role):
 @app.route("/api/signatory-date/<tab_id>/<role>", methods=["POST"])
 def save_signatory_date(tab_id, role):
     """Saves the date picked from the pop-up calendar under a signatory's
-    position. Scoped to this exact (tab, role) pair -- see
-    ReportSignatoryDate in models.py for why irc1a's 'Prepared by' date is
-    independent of irc1b's, IRC8a's 'Checked by' date, etc. Expects
+    position. For prepared_by / checked_by the date is shared by every
+    page (the <tab_id> in the URL is only validated, then ignored -- see
+    _get_signatory_date); approving_authority is scoped to its tab. Expects
     {"date": "YYYY-MM-DD"}, or {"date": null}/"" to clear it."""
     if tab_id not in TAB_LOOKUP or role not in SIGNATORY_ROLES:
         return jsonify({"error": "Invalid tab or role"}), 400

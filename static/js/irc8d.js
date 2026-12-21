@@ -254,7 +254,8 @@
   const printRoot = document.getElementById("irc8d-print-root");
   const printBtn = document.getElementById("irc8d-print-btn");
   const printCache = { preparer: {}, dates: {} };
-  // Signatory dates are stored per tab (see /api/signatory-date/<tab>/<role>).
+  // Prepared by / Checked by dates are shared by every page; the <tab> in
+  // /api/signatory-date/<tab>/<role> is ignored for those two roles.
   const TAB_ID = document.body.dataset.activeTab || "irc8d";
 
   // "Prepared by" is filled live into base.html's footer by index.js, so

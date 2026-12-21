@@ -1202,11 +1202,13 @@ class IRC8AReportHeader(db.Model):
 
 # ---------------------------------------------------------------------------
 # Date shown under each signatory's position in the report-signatory footer
-# (see base.html), one calendar-picked date per (tab, role) pair -- e.g.
-# irc1a's "Prepared by" date is independent of irc1b's "Prepared by" date,
-# even though both pages currently show the same preparer name (see
-# ReportPreparer above). This is what makes the date "per report page"
-# rather than a single shared value like the preparer name/position are.
+# (see base.html). "prepared_by" and "checked_by" are each ONE date shared by
+# every report page: they live in a single row whose tab_id is the sentinel
+# "_all" (SHARED_SIGNATORY_TAB in app.py), so changing either one on any page
+# changes it everywhere. Only "approving_authority" (irc8a only) is still
+# stored per tab. Rows saved before this change (one per tab) are left in
+# place but unused; the first read of a shared row is seeded from the most
+# recent of those old dates.
 #
 # role is one of SIGNATORY_ROLES in app.py: "prepared_by", "checked_by", or
 # "approving_authority" (the last one only ever appears on irc8a, matching
