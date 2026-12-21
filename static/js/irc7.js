@@ -686,12 +686,12 @@
     const typeSelect = document.createElement("select");
     typeSelect.className = "irc7-column-type-select";
     typeSelect.innerHTML = `
-      <option value="text">Text</option>
+      ${col && col.type === "text" ? '<option value="text">Text</option>' : ""}
       <option value="number">Number</option>
-      <option value="paragraph">Paragraph</option>
+      ${col && col.type === "paragraph" ? '<option value="paragraph">Paragraph</option>' : ""}
       <option value="checkbox">Checkbox</option>
     `;
-    typeSelect.value = col ? col.type : "text";
+    typeSelect.value = col ? col.type : "number";
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";

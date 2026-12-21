@@ -2841,7 +2841,7 @@ def add_irc7_columns():
     if not isinstance(new_columns, list) or not new_columns:
         return jsonify({"error": "'columns' must be a non-empty list"}), 400
 
-    valid_types = (IRC7_COLUMN_TYPE_TEXT, IRC7_COLUMN_TYPE_NUMBER, IRC7_COLUMN_TYPE_PARAGRAPH, IRC7_COLUMN_TYPE_CHECKBOX)
+    valid_types = (IRC7_COLUMN_TYPE_NUMBER, IRC7_COLUMN_TYPE_CHECKBOX)
 
     # Current table order; new columns get spliced into this list.
     ordered = IRC7Column.query.order_by(IRC7Column.sort_order.asc()).all()
@@ -2849,7 +2849,7 @@ def add_irc7_columns():
     created = []
     for col in new_columns:
         name = (col.get("name") or "").strip()
-        col_type = col.get("type") or IRC7_COLUMN_TYPE_TEXT
+        col_type = col.get("type") or IRC7_COLUMN_TYPE_NUMBER
         group_name = (col.get("groupName") or "").strip() or None
         if not name:
             continue
