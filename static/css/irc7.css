@@ -2216,3 +2216,9 @@ textarea.irc7-cell-input--paragraph {
     break-inside: avoid;
   }
 }
+
+@media print {
+  .irc7-check-all {
+    display: none !important;
+  }
+}

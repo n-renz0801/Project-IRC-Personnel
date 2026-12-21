@@ -3006,6 +3006,26 @@ def save_irc7_cell():
     return jsonify({"rowId": row_id, "columnId": column_id, "year": year, "value": value}), 200
 
 
+@app.route("/irc/irc7/column/<int:column_id>/check-all", methods=["POST"])
+def check_all_irc7_column(column_id):
+    data = request.get_json(silent=True) or {}
+    year = data.get("year") or _current_year()
+    column = IRC7Column.query.get(column_id)
+    if column is None or column.type != IRC7_COLUMN_TYPE_CHECKBOX:
+        return jsonify({"error": "Checkbox column not found"}), 404
+
+    value = "1" if data.get("checked") is True else None
+    cells = {c.row_id: c for c in IRC7CellValue.query.filter_by(column_id=column_id, year=year)}
+    for row in IRC7Row.query.all():
+        cell = cells.get(row.id)
+        if cell is None:
+            cell = IRC7CellValue(row_id=row.id, column_id=column_id, year=year)
+            db.session.add(cell)
+        cell.value = value
+    db.session.commit()
+    return jsonify({"columnId": column_id, "year": year, "value": value}), 200
+
+
 @app.route("/irc/irc7/reset", methods=["DELETE"])
 def reset_irc7_data():
     """Two reset scopes for the "Reset" button/modal, chosen via

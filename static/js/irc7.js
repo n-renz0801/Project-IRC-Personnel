@@ -153,6 +153,7 @@
     // affect both the sticky offsets and the duplicate top scrollbar,
     // so keep them in lockstep with every layout pass rather than
     // hunting down every call site that changes the table's shape.
+    columns.forEach((col) => syncHeaderToggle(col.id));
     updateStickyOffsets();
     updateFrozenOffsets();
     syncTopScrollbarWidth();
@@ -1311,7 +1312,67 @@
     return td;
   }
 
+  // Header "tick all" box, only on checkbox columns.
+  function syncHeaderToggle(colId) {
+    const col = columns.find((c) => c.id === colId);
+    const th =
+      colRow.querySelector(`th[data-col-id="${colId}"]`) ||
+      groupRow.querySelector(`th[data-col-id="${colId}"]`);
+    if (!col || !th) return;
+    let box = th.querySelector(".irc7-check-all");
+    if (col.type !== "checkbox") {
+      if (box) box.remove();
+      return;
+    }
+    if (!box) {
+      box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "irc7-check-all";
+      box.title = "Tick or untick all rows";
+      box.style.cssText = "display:block;margin:4px auto 0;cursor:pointer";
+      box.addEventListener("change", () => toggleAll(col, box));
+      th.appendChild(box);
+    }
+    const total = tbody.querySelectorAll("tr").length;
+    const ticked = computeColumnCheckedCount(colId);
+    box.checked = total > 0 && ticked === total;
+    box.indeterminate = ticked > 0 && ticked < total;
+  }
+
+  async function toggleAll(col, box) {
+    const checked = box.checked;
+    const action = checked ? "Tick" : "Untick";
+    if (!confirm(`${action} all rows in "${col.name}"?`)) {
+      syncHeaderToggle(col.id);
+      return;
+    }
+    box.disabled = true;
+    try {
+      const res = await fetch(`/irc/irc7/column/${col.id}/check-all`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ year: YEAR, checked }),
+      });
+      if (!res.ok) throw new Error("Save failed");
+      tbody
+        .querySelectorAll(`td[data-col-id="${col.id}"] input[type="checkbox"]`)
+        .forEach((input) => {
+          input.checked = checked;
+        });
+      rowsData.forEach((row) => {
+        cellValues[`${row.id}:${col.id}`] = checked ? "1" : null;
+      });
+    } catch (err) {
+      console.error("Failed to update IRC7 column:", err);
+      alert("Could not save these changes. Please try again.");
+    } finally {
+      box.disabled = false;
+      updateColumnTotal(col.id);
+    }
+  }
+
   function updateColumnTotal(colId) {
+    syncHeaderToggle(colId);
     const col = columns.find((c) => c.id === colId);
     if (!col || (col.type !== "number" && col.type !== "checkbox")) return;
     const cell = totalsRow.querySelector(`td[data-col-id="${colId}"]`);
