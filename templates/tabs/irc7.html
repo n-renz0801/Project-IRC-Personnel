@@ -42,6 +42,18 @@ block content %}
     </div>
   </div>
 
+  <style>@media print { #irc7-charts { display: none; } }</style>
+  <div id="irc7-charts" style="margin: 16px 0">
+    <button type="button" id="irc7-charts-btn">Show charts</button>
+    <select id="irc7-charts-by" hidden>
+      <option value="dlc">By DLC</option>
+      <option value="classification">By classification</option>
+      <option value="dedpStatus">By DEDP status</option>
+      <option value="school">By school</option>
+    </select>
+    <div id="irc7-charts-list" hidden style="display: none; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px"></div>
+  </div>
+
   <!-- ================= GUIDED FLOW: Dashboard table ================= -->
   <div class="irc7-flow">
     <div class="irc7-flow-section irc7-flow-section-1">
@@ -382,5 +394,6 @@ block content %}
 </div>
 
 <script src="{{ url_for('static', filename='js/irc7.js') }}"></script>
+<script src="{{ url_for('static', filename='js/irc7-charts.js') }}"></script>
 
 {% endblock %}
