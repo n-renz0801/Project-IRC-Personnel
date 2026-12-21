@@ -2222,3 +2222,30 @@ textarea.irc7-cell-input--paragraph {
     display: none !important;
   }
 }
+
+/* Column type toggle */
+div.irc7-column-type-select {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  gap: 2px;
+  padding: 3px;
+  background: #eef1f6;
+}
+div.irc7-column-type-select button {
+  flex: 1;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  cursor: pointer;
+}
+div.irc7-column-type-select button[aria-pressed="true"] {
+  background: #0f2557;
+  color: #fff;
+}
+div.irc7-column-type-select button:focus-visible {
+  outline: 2px solid #4a6fa5;
+}

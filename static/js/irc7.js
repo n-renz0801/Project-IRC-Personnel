@@ -683,15 +683,31 @@
     nameInput.placeholder = "Column name";
     if (col) nameInput.value = col.name;
 
-    const typeSelect = document.createElement("select");
+    const typeSelect = document.createElement("div");
     typeSelect.className = "irc7-column-type-select";
-    typeSelect.innerHTML = `
-      ${col && col.type === "text" ? '<option value="text">Text</option>' : ""}
-      <option value="number">Number</option>
-      ${col && col.type === "paragraph" ? '<option value="paragraph">Paragraph</option>' : ""}
-      <option value="checkbox">Checkbox</option>
-    `;
-    typeSelect.value = col ? col.type : "number";
+    typeSelect.setAttribute("role", "group");
+    typeSelect.setAttribute("aria-label", "Column type");
+
+    const typeLabels = { text: "Text", number: "Number", paragraph: "Paragraph", checkbox: "Checkbox" };
+    const types = ["number", "checkbox"];
+    if (col && !types.includes(col.type)) types.unshift(col.type);
+
+    // The save handlers read .value, so keep it on the toggle itself
+    const setType = (type) => {
+      typeSelect.value = type;
+      for (const btn of typeSelect.children) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.type === type));
+      }
+    };
+    for (const type of types) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.type = type;
+      btn.textContent = typeLabels[type];
+      btn.addEventListener("click", () => setType(type));
+      typeSelect.appendChild(btn);
+    }
+    setType(col ? col.type : "number");
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
