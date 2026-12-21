@@ -202,6 +202,7 @@ _SCHOOLS_SEED = [
     ("Jesus S. Cabarrus ES", "elementary"),
     ("Juan Sumulong ES", "elementary"),
     ("Kaila ES", "elementary"),
+    ("Kaila Integrated School", "secondary"),
     ("Kaysakat ES", "elementary"),
     ("Kaysakat NHS", "secondary"),
     ("Knights of Columbus ES", "elementary"),
@@ -233,6 +234,7 @@ _SCHOOLS_SEED = [
     ("San Joseph ES", "elementary"),
     ("San Juan NHS", "secondary"),
     ("San Luis ES", "elementary"),
+    ("San Luis NHS", "secondary"),
     ("San Roque NHS", "secondary"),
     ("San Ysiro ES", "elementary"),
     ("Sapinit ES", "elementary"),
@@ -290,13 +292,11 @@ _IRC7_ROWS_SEED = [
     ("342175", "Antipolo City Senior HS", "Secondary", "I-A", "non-DEDP", "Large"),
     ("500392", "Antipolo City SPED Center", "Elementary", "I-B", "non-DEDP", "Small"),
     ("301418", "Antipolo NHS", "Secondary", "I-A", "DEDP", "Very Large"),
-    ("500391", "Apia Integrated School", "Elementary", "II-F", "non-DEDP", "Small"),
     ("500391", "Apia Integrated School", "Secondary", "II-F", "non-DEDP", "Small"),
     ("109319", "Bagong Nayon I ES", "Elementary", "I-A", "DEDP", "Very Large"),
     ("109320", "Bagong Nayon II ES", "Elementary", "I-B", "DEDP", "Very Large"),
     ("301419", "Bagong Nayon II NHS", "JHS with SHS", "I-B", "DEDP", "Very Large"),
     ("109321", "Bagong Nayon IV ES", "Elementary", "I-B", "DEDP", "Very Large"),
-    ("501119", "Binayoyo Integrated School", "Elementary", "II-F", "non-DEDP", "Small"),
     ("501119", "Binayoyo Integrated School", "Secondary", "II-F", "non-DEDP", "Small"),
     ("109335", "Cabading ES", "Elementary", "II-D", "non-DEDP", "Small"),
     ("109348", "Calawis ES", "Elementary", "II-F", "non-DEDP", "Small"),
@@ -315,6 +315,7 @@ _IRC7_ROWS_SEED = [
     ("109351", "Jesus S. Cabarrus ES", "Elementary", "II-B", "DEDP", "Large"),
     ("109327", "Juan Sumulong ES", "Elementary", "II-A", "DEDP", "Very Large"),
     ("109328", "Kaila ES", "Elementary", "II-A", "non-DEDP", "Medium"),
+    (None, "Kaila Integrated School", "Secondary", "TBC", "non-DEDP", "TBC"),
     ("109352", "Kaysakat ES", "Elementary", "II-G", "DEDP", "Small"),
     ("301421", "Kaysakat NHS", "JHS with SHS", "II-G", "non-DEDP", "Small"),
     ("230003", "Knights of Columbus ES", "Elementary", "II-A", "non-DEDP", "Medium"),
@@ -346,6 +347,7 @@ _IRC7_ROWS_SEED = [
     ("109359", "San Joseph ES", "Elementary", "II-G", "non-DEDP", "Small"),
     ("301427", "San Juan NHS", "JHS with SHS", "II-F", "non-DEDP", "Medium"),
     ("109340", "San Luis ES", "Elementary", "II-D", "non-DEDP", "Medium"),
+    (None, "San Luis NHS", "Secondary", "TBC", "non-DEDP", "TBC"),
     ("301425", "San Roque NHS", "JHS with SHS", "II-A", "non-DEDP", "Very Large"),
     ("109360", "San Ysiro ES", "Elementary", "II-G", "non-DEDP", "Small"),
     ("109341", "Sapinit ES", "Elementary", "II-F", "non-DEDP", "Medium"),
@@ -388,5 +390,12 @@ def seed_irc7_rows():
     if new_rows:
         db.session.bulk_save_objects(new_rows)
         db.session.commit()
+
+    seed_order = {(r[1], r[2]): i for i, r in enumerate(_IRC7_ROWS_SEED)}
+    for row in db.session.query(IRC7Row).all():
+        key = (row.school_name, row.curricular_offering)
+        if key in seed_order:
+            row.sort_order = seed_order[key]
+    db.session.commit()
 
     return len(new_rows)
