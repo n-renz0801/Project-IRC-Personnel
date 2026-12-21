@@ -21,7 +21,14 @@ uploads/
 *.sqlite3
 
 # Personal documents, reference and working files (do not track)
-docs/
+docs/*
+!docs/index.html
+!docs/images/
+docs/images/*
+!docs/images/deped.png
+!docs/images/antipolo_division.png
+!docs/images/i_love_sgod.png
+!docs/images/project_irc.png
 excel/
 reference/
 data/*.xlsx
