@@ -59,3 +59,5 @@ adobe_illustrator/
 # OS-generated files
 .DS_Store
 Thumbs.db
+
+!docs/config.js
