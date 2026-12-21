@@ -366,6 +366,16 @@ def seed_irc7_rows():
     so it's safe to re-run and won't create duplicates or touch existing
     rows' data. Run once after `db.create_all()` (see app.py's `init-db`
     CLI command)."""
+    # Remove the two DLC Elementary rows dropped from the seed list.
+    for row in IRC7Row.query.filter(
+        IRC7Row.school_name.in_(["Apia Integrated School", "Binayoyo Integrated School"]),
+        IRC7Row.curricular_offering == "Elementary",
+    ).all():
+        for cell in row.cell_values:
+            db.session.delete(cell)
+        db.session.delete(row)
+    db.session.commit()
+
     existing_pairs = {
         (name, offering)
         for (name, offering) in db.session.query(
