@@ -61,3 +61,7 @@ adobe_illustrator/
 Thumbs.db
 
 !docs/config.js
+
+!docs/images/bottomborder.png
+!docs/images/campus.jpg
+!docs/images/topleftborder.png
