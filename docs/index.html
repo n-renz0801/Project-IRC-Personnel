@@ -109,6 +109,27 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .send{height:36px;padding:0 20px;border-radius:99px;background:linear-gradient(180deg,#1148c4,#002a86);color:#fff;font:800 14.5px var(--fh);box-shadow:0 8px 16px -6px rgba(0,51,160,.5),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .25s var(--ease),opacity .25s}
 .send:disabled{opacity:.4;box-shadow:none;cursor:default}.send:not(:disabled):active{transform:scale(.95)}
 .hp{position:absolute;left:-9999px;width:1px}
+.cmp textarea{height:62px}
+.ths{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px}.ths[hidden]{display:none}
+.th{position:relative;width:72px;height:72px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(10,18,48,.1),0 8px 16px -8px rgba(0,26,102,.35);animation:up .35s var(--ease) both}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(10,18,48,.74);color:#fff;font:700 15px/1 Inter;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .2s,transform .2s}.th button:hover{background:#c0392b;transform:scale(1.08)}
+.nt{display:flex;align-items:flex-start;gap:8px;margin:-4px 4px 12px;padding:0 10px;font:500 12.5px/1.45 Inter;letter-spacing:-.005em;color:var(--mute);transition:color .25s}
+.nt svg{flex:none;width:14px;height:14px;margin-top:2px;color:var(--navy);opacity:.75}
+.nt.er,.nt.er svg{color:#c0392b;opacity:1}
+.cmp .cr{margin-top:10px;padding-top:0;border-top:0}
+.at{flex:none;height:36px;padding:0 14px 0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;color:var(--navy);background:rgba(0,51,160,.08);font:800 13.5px var(--fh);letter-spacing:-.01em;transition:background .3s,color .3s,transform .25s var(--ease)}
+.at em{min-width:20px;padding:1px 6px;border-radius:99px;background:var(--navy);color:#fff;font:700 11px/16px Inter;font-style:normal;text-align:center}.at em:empty{display:none}
+.at:hover:not(:disabled){background:rgba(0,51,160,.15)}.at:active:not(:disabled){transform:scale(.96)}.at:disabled{opacity:.45;cursor:default}
+.cmp .cr input{height:36px;padding:0 14px;border-radius:99px;background:rgba(10,18,48,.05);transition:background .25s,box-shadow .25s}.cmp .cr input:focus{background:#fff;box-shadow:0 0 0 1.5px rgba(0,51,160,.35)}
+.gi{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.gt{position:relative;width:104px;height:76px;padding:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(10,18,48,.1),0 8px 16px -8px rgba(0,26,102,.35);transition:transform .3s var(--ease),box-shadow .3s}
+.gt img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top;transition:transform .5s var(--ease)}
+.gt::after{content:"";position:absolute;inset:0;opacity:0;background:rgba(0,26,102,.4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.2-4.2M11 8.5v5M8.5 11h5'/%3E%3C/svg%3E") center/22px no-repeat;transition:opacity .25s}
+.gt:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--navy),0 12px 22px -10px rgba(0,26,102,.5)}.gt:hover img{transform:scale(1.07)}.gt:hover::after{opacity:1}
+@media(max-width:480px){.at{padding:0 11px}.at span{display:none}.gt{width:92px;height:68px}}
+.lb{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:rgba(5,10,30,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:zoom-out;animation:up .25s var(--ease) both}
+.lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .fr{flex:none;display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
 .fr .seg button{height:28px;padding:0 12px;font-size:13px}.fr .seg em{font:600 12px Inter;font-style:normal;opacity:.6}
 .lk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mute);background:rgba(10,18,48,.07);transition:background .3s,color .3s}.lk[hidden]{display:none}.lk.on{background:var(--navy);color:#fff}
@@ -221,9 +242,12 @@ document.getElementById("hero").innerHTML = `
 
 const CHK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const LOCK=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`;
+const ATT=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>`;
 const FB=`<div class="view" id="vfb" hidden>
 <form class="cmp" id="cmp" autocomplete="off"><textarea id="fmsg" maxlength="500" placeholder="What should we improve?" aria-label="Your feedback"></textarea>
-<div class="cr"><input id="fnm" maxlength="40" placeholder="Name (optional)" aria-label="Your name"><span class="cc" id="fcc">0/500</span><button class="send" id="fsend" disabled>Send</button></div><input class="hp" name="website" tabindex="-1" aria-hidden="true"></form>
+<div class="ths" id="ths" hidden></div><input type="file" id="ffile" accept="image/*" multiple hidden>
+<div class="cr"><button type="button" class="at" id="fat" aria-label="Attach screenshot" title="Attach screenshot">${ATT}<span>Attach</span><em id="fatn"></em></button><input id="fnm" maxlength="40" placeholder="Name (optional)" aria-label="Your name"><span class="cc" id="fcc">0/500</span><button class="send" id="fsend" disabled>Send</button></div><input class="hp" name="website" tabindex="-1" aria-hidden="true"></form>
+<p class="nt" id="fnt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg><span id="fntx">You can attach screenshots if you’d like to show or point out what you mean. Paste with Ctrl+V or use Attach (up to 3).</span></p>
 <div class="fr"><div class="seg" id="flt"><button data-f="all" aria-selected="true">All <em id="n-all"></em></button><button data-f="open" aria-selected="false">Open <em id="n-open"></em></button><button data-f="done" aria-selected="false">Done <em id="n-done"></em></button></div><button class="lk" id="lk" aria-label="Admin sign in" hidden>${LOCK}</button></div>
 <div class="scroll fl" id="fl"></div>
 <div class="sheet" id="sheet"><form id="lf"><h3>Admin</h3><p>Sign in to mark feedback as done.</p><input id="em" placeholder="Username" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><small id="le"></small><div class="row"><button type="button" id="lc">Cancel</button><button class="send">Sign in</button></div></form></div>
@@ -332,13 +356,85 @@ $("flt").onclick = e => {
   document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-selected", x === b)); render();
 };
 $("fmsg").oninput = () => { const n = $("fmsg").value.trim().length; $("fcc").textContent = $("fmsg").value.length + "/500"; $("fsend").disabled = n < 3 || coolLeft() > 0; };
+/* ---- Screenshots (attach or Ctrl+V) ---- */
+const MAXI = 3, BUCKET = "feedback-images", NOTE = $("fntx").textContent;
+let imgs = [], nt = null;
+const note = (t, bad) => { clearTimeout(nt); $("fntx").textContent = t; $("fnt").classList.toggle("er", !!bad); if (bad) nt = setTimeout(() => note(NOTE), 3500); };
+const safeUrl = u => /^(https:|blob:)/.test(u || "");
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const src = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(src); c.toBlob(b => b ? res(b) : rej(), "image/jpeg", .85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(src); rej(); };
+    im.src = src;
+  });
+}
+function drawThumbs() {
+  $("ths").hidden = !imgs.length;
+  $("ths").innerHTML = imgs.map((g, i) => `<div class="th"><img src="${g.url}" alt="Attached screenshot ${i + 1}"><button type="button" data-x="${i}" aria-label="Remove screenshot ${i + 1}">×</button></div>`).join("");
+  $("fat").disabled = imgs.length >= MAXI; $("fatn").textContent = imgs.length ? imgs.length + "/" + MAXI : "";
+}
+async function addFiles(files) {
+  const list = [...files].filter(f => f.type.startsWith("image/"));
+  if (!list.length) return note("Please choose an image file.", true);
+  for (const f of list) {
+    if (imgs.length >= MAXI) { note("You can attach up to " + MAXI + " screenshots.", true); break; }
+    try { const b = await shrink(f); imgs.push({ blob: b, url: URL.createObjectURL(b) }); }
+    catch { note("That image couldn’t be read. Please try another.", true); }
+  }
+  drawThumbs();
+}
+function clearImgs(revoke) { if (revoke) imgs.forEach(g => URL.revokeObjectURL(g.url)); imgs = []; drawThumbs(); }
+$("fat").onclick = () => $("ffile").click();
+$("ffile").onchange = () => { addFiles($("ffile").files); $("ffile").value = ""; };
+$("ths").onclick = e => {
+  const b = e.target.closest("[data-x]"); if (!b) return;
+  const [g] = imgs.splice(+b.dataset.x, 1); URL.revokeObjectURL(g.url); drawThumbs();
+};
+document.addEventListener("paste", e => {
+  if ($("vfb").hidden || e.target.closest(".sheet, textarea.ed")) return;
+  const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
+  if (!files.length) return;
+  if (!e.clipboardData.getData("text/plain")) e.preventDefault();
+  addFiles(files);
+});
+function openLb(u) {
+  if (!safeUrl(u)) return;
+  const d = document.createElement("div"); d.className = "lb"; d.innerHTML = `<img alt="Screenshot preview">`; d.firstChild.src = u;
+  const x = ev => { if (ev.key === "Escape") close(); }, close = () => { d.remove(); document.removeEventListener("keydown", x); };
+  d.onclick = close; document.addEventListener("keydown", x); document.body.appendChild(d);
+}
+const pathOf = u => { const i = u.indexOf("/" + BUCKET + "/"); return i < 0 ? null : decodeURIComponent(u.slice(i + BUCKET.length + 2).split("?")[0]); };
+
 $("cmp").onsubmit = async e => {
   e.preventDefault();
   const m = $("fmsg").value.trim(), n = $("fnm").value.trim();
   if (m.length < 3 || $("cmp").website.value) return;
   if (coolLeft() > 0) return;
-  if (sb) { const { error } = await sb.from("feedback").insert({ name: n || null, message: m }); if (error) return flash("Try again"); }
-  else items.unshift({ id: Date.now(), owner_id: uid, name: n, message: m, done: false, created_at: new Date().toISOString() });
+  let urls = [];
+  if (sb) {
+    clearInterval(ct); $("fsend").disabled = true; $("fsend").textContent = imgs.length ? "Uploading…" : "Sending…";
+    const up = [];
+    try {
+      urls = await Promise.all(imgs.map(async (g, i) => {
+        const path = `${uid}/${Date.now()}-${i}.jpg`;
+        const { error } = await sb.storage.from(BUCKET).upload(path, g.blob, { contentType: "image/jpeg" });
+        if (error) throw error; up.push(path);
+        return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      }));
+    } catch { if (up.length) sb.storage.from(BUCKET).remove(up).catch(() => {}); return flash("Upload failed"); }
+    const { error } = await sb.from("feedback").insert({ name: n || null, message: m, images: urls });
+    if (error) { if (urls.length) sb.storage.from(BUCKET).remove(urls.map(pathOf).filter(Boolean)).catch(() => {}); return flash("Try again"); }
+    clearImgs(true);
+  } else {
+    items.unshift({ id: Date.now(), owner_id: uid, name: n, message: m, images: imgs.map(g => g.url), done: false, created_at: new Date().toISOString() });
+    clearImgs(false);
+  }
   try { localStorage.setItem("fbT", Date.now()); } catch {}
   $("fmsg").value = ""; $("fmsg").oninput(); flash("Thank you!"); flt = "all";
   document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-selected", x.dataset.f === "all")); load();
@@ -349,10 +445,12 @@ const PENCIL = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stro
 function card(x, i) {
   const mine = isMine(x), ed = editing === x.id && mine && !x.done, id = `data-id="${x.id}"`;
   const body = ed ? `<textarea class="ed" maxlength="500" aria-label="Edit feedback">${esc(x.message)}</textarea><div class="ea"><button class="cn" data-a="cn" ${id}>Cancel</button><button class="send" data-a="sv" ${id}>Save</button></div>` : `<p>${esc(x.message)}</p>`;
+  const pics = (x.images || []).filter(safeUrl);
+  const gal = pics.length ? `<div class="gi">${pics.map((u, k) => `<button type="button" class="gt" data-im="${esc(u)}" aria-label="View screenshot ${k + 1}"><img src="${esc(u)}" alt="Screenshot ${k + 1}" loading="lazy"></button>`).join("")}</div>` : "";
   const acts = ed || x.done ? "" : (mine ? `<button class="rm pc" data-a="ed" ${id} aria-label="Edit feedback">${PENCIL}</button>` : "") + (admin || mine ? `<button class="rm" data-a="rm" ${id} aria-label="Delete feedback">${TRASH}</button>` : "");
   return `<div class="fi${x.done ? " done" : ""}" style="animation-delay:${Math.min(i, 8) * .04}s">
 ${admin ? `<button class="ck" data-a="ck" ${id} aria-label="${x.done ? "Mark as not completed" : "Mark as completed"}">${CHK}</button>` : `<span class="ck" role="img" aria-label="${x.done ? "Completed" : "Not completed"}">${CHK}</span>`}
-<div class="fx">${body}<div class="fm"><span>${esc(x.name || "Anonymous")} · ${ago(x.created_at)}</span>${stBadge(x)}${acts}</div></div></div>`;
+<div class="fx">${body}${gal}<div class="fm"><span>${esc(x.name || "Anonymous")} · ${ago(x.created_at)}</span>${stBadge(x)}${acts}</div></div></div>`;
 }
 function listHtml(list) {
   if (!list.length) return `<div class="empty">${items.length ? "Nothing here yet." : "No feedback yet. Be the first to share an idea."}</div>`;
@@ -366,7 +464,8 @@ function listHtml(list) {
 }
 async function delItem(it) {
   const k = items.indexOf(it); items.splice(k, 1); render();
-  if (sb) { const { error } = await sb.from("feedback").delete().eq("id", it.id); if (error) { items.splice(k, 0, it); render(); } }
+  if (sb) { const { error } = await sb.from("feedback").delete().eq("id", it.id); if (error) { items.splice(k, 0, it); render(); return; }
+    const ps = (it.images || []).map(pathOf).filter(Boolean); if (ps.length) sb.storage.from(BUCKET).remove(ps).catch(() => {}); }
 }
 function stBadge(x) {
   const t = x.done ? "Done" + (x.addressed_in ? " · v" + esc(x.addressed_in) : "") : "Open";
@@ -391,6 +490,7 @@ $("rf").onsubmit = e => {
   $("rs").classList.remove("o"); setDone(cur, true, v);
 };
 $("fl").onclick = e => {
+  const im = e.target.closest("[data-im]"); if (im) return openLb(im.dataset.im);
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const it = items.find(x => x.id == b.dataset.id); if (!it) return;
   const a = b.dataset.a;
