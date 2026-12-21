@@ -1182,7 +1182,7 @@
 
   function updateDetailsSummary(h) {
     const bits = [
-      (h.nameOfEmployee || "").toUpperCase(),
+      (h.nameOfEmployee || ""),
       h.ratingPeriod,
     ].filter(Boolean);
     detailsSumEl.textContent = bits.length
@@ -1285,7 +1285,7 @@
     if (!authorityInput) return;
     try {
       const a = await apiCall("GET", "/api/irc8a/approving-authority");
-      authorityInput.value = ((a && a.name) || "").toUpperCase();
+      authorityInput.value = ((a && a.name) || "");
     } catch (err) {
       /* leave blank */
     }
@@ -1295,7 +1295,7 @@
       await apiCall(
         "POST",
         "/api/irc8a/approving-authority",
-        { name: authorityInput.value.trim().toUpperCase() },
+        { name: authorityInput.value.trim() },
         keepalive,
       );
     });
