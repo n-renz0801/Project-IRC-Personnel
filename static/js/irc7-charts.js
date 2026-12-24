@@ -21,26 +21,26 @@
     .ch-seg{display:flex;background:#e3e3e8;border-radius:13px;padding:3px}
     .ch .ch-seg button{background:transparent;color:#3a3a3c;min-height:34px}
     .ch .ch-seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-    .ch-body{display:flex;flex-direction:column;gap:14px;margin-top:14px}
-    .ch-cards{display:flex;flex-wrap:wrap;gap:16px}
+    /* zoom scales the plot cards only; the title and buttons keep their size. */
+    .ch-body{display:flex;flex-direction:column;gap:11px;margin-top:14px;zoom:.9}
     .ch-card{box-sizing:border-box;min-width:0;background:#fff;border-radius:22px;padding:20px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow-wrap:anywhere}
-    .ch-cards>.ch-card{flex:1 1 260px}
-    .ch-name{font-size:13px;font-weight:600;color:#636366}
-    .ch-big{margin:4px 0 14px;font-size:42px;font-weight:700;line-height:1.15;letter-spacing:-1px}
-    .ch-big small{font-size:14px;font-weight:500;letter-spacing:0;color:#6e6e73;margin-left:8px}
-    .ch-track{display:flex;gap:2px;height:9px;border-radius:9px;overflow:hidden;background:#ececf0}
+    .ch-track{display:flex;gap:2px;overflow:hidden;background:#ececf0}
     .ch-off .ch-track{gap:0}
     .ch-track i{display:block;height:100%;background:var(--ce)}
     .ch-track i.ch-s{background:var(--cs)}
-    .ch-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600}
     .ch-e-text{color:var(--ce)}
     .ch-s-text{color:var(--cs)}
+    .ch-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(220px,calc((100% - 33px) / 4)),1fr));gap:11px}
+    .ch-card.ch-solo{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;align-content:start;padding:14px 16px}
+    .ch-solo h4{margin:0;font-size:21px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+    .ch-solo .ch-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;align-self:end;margin:0;padding:6px 0 7px;text-align:left}
     .ch-card.ch-group{padding:16px 22px 7px}
     .ch-title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;padding-bottom:12px}
-    .ch-title h4{margin:0;font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.15;color:#1c1c1e}
+    .ch-title h4{margin:0;font-size:24px;font-weight:800;letter-spacing:-.8px;line-height:1.15;color:#1c1c1e}
     .ch-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13px;font-weight:600}
     .ch-dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px}
-    .ch-sum{margin-left:auto;text-align:right;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+    .ch-sum{margin-left:auto;text-align:right}
+    .ch-sum,.ch-share{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
     .ch-sum small,.ch-share small{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:#636366}
     .ch-row{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 100px;grid-template-areas:"name bar share";gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid #e5e5ea}
     .ch-label{grid-area:name;font-size:14px;font-weight:600;color:#48484a}
@@ -48,14 +48,14 @@
     .ch-bar{height:34px;border-radius:10px;overflow:hidden;background:#efeff4}
     .ch-bar .ch-fill{height:100%;min-width:8px;border-radius:10px}
     .ch-split{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:5px;font-size:12px;font-weight:600}
-    .ch-share{grid-area:share;text-align:right;font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
-    .ch-note{font-size:12px;color:#6e6e73}
+    .ch-share{grid-area:share;text-align:right}
     @media (max-width:640px){
       .ch{padding:10px}
       .ch-card{padding:16px}
+      .ch-card.ch-solo{padding:12px 14px}
       .ch-card.ch-group{padding:14px 14px 5px}
       .ch-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name share" "bar bar"}
-      .ch-share{font-size:22px}
+      .ch-sum,.ch-share{font-size:22px}
     }
   `);
 
@@ -79,7 +79,6 @@
   box.replaceChildren(style, card);
 
   let open = false, timer, latest = 0;
-  const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
   const fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
   const isBox = (c) => c.type === "checkbox";
 
@@ -117,20 +116,6 @@
       bar.appendChild(seg);
     });
     return bar;
-  }
-
-  // Big card for a standalone column.
-  function summary(col, data) {
-    const t = stats(col, data);
-    const total = data.rows.length;
-    const c = el("div", "ch-card");
-    const big = el("div", "ch-big", isBox(col) ? pct(t.all, total) + "%" : t.count ? fmt(t.all) : "\u2014");
-    big.appendChild(el("small", "", isBox(col)
-      ? `${t.all} of ${total} ticked`
-      : t.count ? `from ${t.count} ${t.count === 1 ? "entry" : "entries"}` : "no values yet"));
-    c.append(el("div", "ch-name", col.name), big, track(t, isBox(col) ? total : t.all));
-    if (t.all > 0) c.appendChild(levelLine("ch-foot", t, false));
-    return c;
   }
 
   // "40%" style text; a small non-zero share never reads as 0%.
@@ -174,6 +159,37 @@
     return line;
   }
 
+  // The thick bar: its filled length is t.all out of `whole`.
+  function plot(t, whole) {
+    const bar = el("div", "ch-bar");
+    if (t.all > 0 && whole > 0) {
+      const fill = track(t, t.all);
+      fill.classList.add("ch-fill");
+      fill.style.width = Math.min(100, (t.all / whole) * 100) + "%";
+      bar.appendChild(fill);
+    }
+    return bar;
+  }
+
+  // Card for a standalone column, up to four per row. A number column has no group
+  // total, so its whole bar is its own total.
+  function summary(col, data) {
+    const t = stats(col, data);
+    const total = data.rows.length;
+    const ticks = isBox(col);
+
+    const figure = el("div", "ch-sum", ticks ? share(t.all, total) : t.count ? fmt(t.all) : "\u2014");
+    figure.appendChild(el("small", "", ticks
+      ? `${t.all} of ${total}`
+      : t.count ? `from ${t.count} ${t.count === 1 ? "entry" : "entries"}` : "no values yet"));
+
+
+    const c = el("div", "ch-card ch-solo");
+    c.append(el("h4", "", col.name), figure, plot(t, ticks ? total : t.all));
+    if (t.all > 0) c.appendChild(levelLine("ch-split", t, false));
+    return c;
+  }
+
   // Grouped columns: each bar's length is that column's share of the group.
   function groupCard(name, cols, data) {
     const total = data.rows.length;
@@ -193,9 +209,6 @@
     const heading = el("div");
     heading.appendChild(el("h4", "", name));
     if (sum.all > 0) heading.appendChild(levelLine("ch-legend", sum, true));
-    if (cols.some(isBox)) {
-      heading.appendChild(el("div", "ch-note", `Ticked columns are out of ${total} entries`));
-    }
     title.appendChild(heading);
     if (hasNumbers) {
       const figure = el("div", "ch-sum", fmt(sum.all));
@@ -206,15 +219,8 @@
 
     list.forEach(({ col, t }) => {
       const whole = isBox(col) ? total : sum.all;
-      const bar = el("div", "ch-bar");
-      if (t.all > 0 && whole > 0) {
-        const fill = track(t, t.all);
-        fill.classList.add("ch-fill");
-        fill.style.width = Math.min(100, (t.all / whole) * 100) + "%";
-        bar.appendChild(fill);
-      }
       const graph = el("div", "ch-graph");
-      graph.appendChild(bar);
+      graph.appendChild(plot(t, whole));
       if (t.all > 0) graph.appendChild(levelLine("ch-split", t, false));
 
       const figure = el("div", "ch-share", share(t.all, whole));
