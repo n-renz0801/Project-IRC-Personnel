@@ -324,7 +324,7 @@
   }
   combinedBtn.onclick = () => animateView(false);
   levelBtn.onclick = () => animateView(true);
-  setView(true);
+  setView(false);
 
   toggle.onclick = () => {
     open = !open;
