@@ -344,7 +344,7 @@
     return "irc7-gc-" + (4 + (Number(colId) % 3));
   }
 
-  // ================= COLUMN FILTER (chips with progress) =================
+  // ================= COLUMN FILTER (chips) =================
   // Lets the user show one group / one column at a time -- ideal for
   // filling a single indicator down all schools. null = show everything.
   let activeFilter = null; // null | { kind: "block", token } | { kind: "col", id }
@@ -397,18 +397,6 @@
     tableScroll.scrollLeft = 0;
   }
 
-  function filledCount(colId) {
-    let n = 0;
-    tbody
-      .querySelectorAll(
-        `td[data-col-id="${colId}"] input, td[data-col-id="${colId}"] textarea`,
-      )
-      .forEach((i) => {
-        if (i.type !== "checkbox" && i.value.trim() !== "") n++;
-      });
-    return n;
-  }
-
   function renderFilterBar() {
     if (!filterBar) return;
     filterBar.innerHTML = "";
@@ -417,14 +405,13 @@
       return;
     }
     filterBar.style.display = "";
-    const totalRows = rowsData.length;
 
     const label = document.createElement("span");
     label.className = "irc7-filterbar-label";
     label.textContent = "Show";
     filterBar.appendChild(label);
 
-    function makeChip(text, tintClass, cols, isActive, onClick) {
+    function makeChip(text, tintClass, isActive, onClick) {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "irc7-chip" + (isActive ? " is-active" : "");
@@ -437,21 +424,11 @@
       name.textContent = text;
       chip.appendChild(name);
 
-      const fillable = cols.filter((c) => c.type !== "checkbox");
-      if (fillable.length > 0 && totalRows > 0) {
-        const done = fillable.reduce((s, c) => s + filledCount(c.id), 0);
-        const of = fillable.length * totalRows;
-        const count = document.createElement("span");
-        count.className = "irc7-chip-count";
-        count.textContent = `${done}/${of}`;
-        if (done === of) chip.classList.add("is-done");
-        chip.appendChild(count);
-      }
       chip.addEventListener("click", onClick);
       filterBar.appendChild(chip);
     }
 
-    makeChip("All columns", null, [], activeFilter === null, () =>
+    makeChip("All columns", null, activeFilter === null, () =>
       setFilter(null),
     );
 
@@ -462,7 +439,6 @@
         if (seen.has(token)) return;
         seen.add(token);
         const b = columnBlocks.get(token);
-        const cols = columns.filter((x) => colIdToBlock.get(x.id) === token);
         const isActive =
           activeFilter &&
           activeFilter.kind === "block" &&
@@ -470,7 +446,6 @@
         makeChip(
           b.groupName,
           "irc7-gc-" + tintIndexForName(b.groupName),
-          cols,
           !!isActive,
           () => setFilter(isActive ? null : { kind: "block", token }),
         );
@@ -479,7 +454,7 @@
           activeFilter &&
           activeFilter.kind === "col" &&
           activeFilter.id === c.id;
-        makeChip(c.name, standaloneTintClass(c.id), [c], !!isActive, () =>
+        makeChip(c.name, standaloneTintClass(c.id), !!isActive, () =>
           setFilter(isActive ? null : { kind: "col", id: c.id }),
         );
       }
