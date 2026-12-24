@@ -2249,3 +2249,50 @@ div.irc7-column-type-select button[aria-pressed="true"] {
 div.irc7-column-type-select button:focus-visible {
   outline: 2px solid #4a6fa5;
 }
+/* Reorder arrows in the Edit Columns modal */
+.irc7-move-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 30px;
+  background: #fff;
+  border: 1px solid #cfd7e6;
+  border-radius: 6px;
+  color: #0f2557;
+  cursor: pointer;
+}
+
+.irc7-move-btn:hover {
+  background: #eaeff8;
+}
+
+/* Greyed out when there is nowhere to move */
+#irc7-columns-manage-list > :first-child > .irc7-move-up,
+#irc7-columns-manage-list > :last-child > .irc7-move-down,
+#irc7-columns-manage-list > :first-child > .irc7-group-block-header > .irc7-move-up,
+#irc7-columns-manage-list > :last-child > .irc7-group-block-header > .irc7-move-down,
+.irc7-columns-list > :first-child > .irc7-move-up,
+.irc7-columns-list > :last-child > .irc7-move-down {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Drag handle in the Edit Columns modal */
+.irc7-drag-handle {
+  flex-shrink: 0;
+  padding: 4px 6px;
+  font-size: 18px;
+  line-height: 1;
+  color: #64748b;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.irc7-dragging {
+  opacity: 0.6;
+  outline: 2px dashed #4a6fa5;
+}
+
+.irc7-dragging .irc7-drag-handle {
+  cursor: grabbing;
+}

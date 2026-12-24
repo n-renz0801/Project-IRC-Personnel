@@ -2945,6 +2945,28 @@ def add_irc7_columns():
     }), 200
 
 
+@app.route("/irc/irc7/columns/order", methods=["POST"])
+def reorder_irc7_columns():
+    """Saves the left-to-right column order chosen in the Edit Columns
+    modal. Expected JSON body: { "ids": [every column id, in order] }.
+    Cell values are keyed by column id, so they move with their column."""
+    ids = (request.get_json(silent=True) or {}).get("ids")
+    columns = {c.id: c for c in IRC7Column.query.all()}
+    if (
+        not isinstance(ids, list)
+        or not all(isinstance(i, int) for i in ids)
+        or sorted(ids) != sorted(columns)
+    ):
+        return jsonify({"error": "Column list is out of date. Reload the page."}), 409
+
+    for position, column_id in enumerate(ids, start=1):
+        columns[column_id].sort_order = position
+    db.session.commit()
+
+    ordered = sorted(columns.values(), key=lambda c: c.sort_order)
+    return jsonify({"allColumns": [c.to_dict() for c in ordered]}), 200
+
+
 @app.route("/irc/irc7/column/<int:column_id>", methods=["PUT"])
 def edit_irc7_column(column_id):
     """Expected JSON body: { "name": "...", "type": "text" }"""

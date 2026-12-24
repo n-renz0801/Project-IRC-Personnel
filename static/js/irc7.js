@@ -659,6 +659,93 @@
     });
   }
 
+  // ---------- Reordering (saved with "Save Changes") ----------
+  // Up = further left in the table. A row or block only swaps with its
+  // neighbours in the same list, so a column stays inside its group.
+  function moveItem(item, step) {
+    const other =
+      step < 0 ? item.previousElementSibling : item.nextElementSibling;
+    if (!other) return;
+    item.parentElement.insertBefore(item, step < 0 ? other : other.nextSibling);
+    item.scrollIntoView({ block: "nearest" });
+  }
+
+  // Drag by the handle. Pointer events (rather than HTML5 drag-and-drop)
+  // keep the name inputs selectable and also work with touch. As with the
+  // arrows, an item only moves within its own list.
+  function buildDragHandle(getItem, label) {
+    const handle = document.createElement("span");
+    handle.className = "irc7-drag-handle";
+    handle.textContent = "\u2807";
+    handle.title = `Drag to move ${label}`;
+    handle.setAttribute("aria-hidden", "true");
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const item = getItem();
+      const list = item.parentElement;
+      const scroller = item.closest(".irc7-modal-body");
+      let y = e.clientY;
+
+      function place() {
+        const others = Array.from(list.children).filter((el) => el !== item);
+        const next =
+          others.find((el) => {
+            const box = el.getBoundingClientRect();
+            return y < box.top + box.height / 2;
+          }) || null;
+        if (item.nextElementSibling !== next) list.insertBefore(item, next);
+      }
+
+      // Scroll the modal while the pointer is held near its top or bottom.
+      const autoScroll = setInterval(() => {
+        const box = scroller.getBoundingClientRect();
+        const step = y < box.top + 40 ? -10 : y > box.bottom - 40 ? 10 : 0;
+        if (step) {
+          scroller.scrollTop += step;
+          place();
+        }
+      }, 16);
+
+      function onMove(ev) {
+        y = ev.clientY;
+        place();
+      }
+      function onEnd() {
+        clearInterval(autoScroll);
+        item.classList.remove("irc7-dragging");
+        document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerup", onEnd);
+        document.removeEventListener("pointercancel", onEnd);
+      }
+
+      item.classList.add("irc7-dragging");
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", onEnd);
+      document.addEventListener("pointercancel", onEnd);
+    });
+    return handle;
+  }
+
+  function buildMoveButtons(getItem, label) {
+    return [-1, 1].map((step) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className =
+        "irc7-move-btn " + (step < 0 ? "irc7-move-up" : "irc7-move-down");
+      btn.textContent = step < 0 ? "\u2191" : "\u2193";
+      btn.title =
+        step < 0 ? `Move ${label} up (left)` : `Move ${label} down (right)`;
+      btn.setAttribute("aria-label", btn.title);
+      btn.addEventListener("click", () => {
+        moveItem(getItem(), step);
+        btn.focus();
+      });
+      return btn;
+    });
+  }
+
   // ---------- Row/block builders ----------
   //
   // Both are used for existing (already-saved) and brand-new (unsaved)
@@ -716,7 +803,13 @@
     removeBtn.innerHTML = TRASH_SVG;
     removeBtn.addEventListener("click", () => handleRemoveColumnRow(row));
 
-    row.append(nameInput, typeSelect, removeBtn);
+    row.append(
+      buildDragHandle(() => row, "column"),
+      ...buildMoveButtons(() => row, "column"),
+      nameInput,
+      typeSelect,
+      removeBtn,
+    );
     return row;
   }
 
@@ -743,7 +836,12 @@
       handleRemoveGroupBlock(block),
     );
 
-    header.append(nameInput, removeGroupBtn);
+    header.append(
+      buildDragHandle(() => block, "group"),
+      ...buildMoveButtons(() => block, "group"),
+      nameInput,
+      removeGroupBtn,
+    );
 
     const columnsList = document.createElement("div");
     columnsList.className = "irc7-columns-list";
@@ -1042,6 +1140,7 @@
       // this same list in chronological order, so DOM order here *is*
       // the order the user added things in.
       const newColumns = [];
+      const newRows = []; // modal rows, same order as newColumns
 
       Array.from(manageList.children).forEach((el) => {
         if (el.classList.contains("irc7-column-row")) {
@@ -1049,7 +1148,10 @@
           if (el.dataset.colId) return;
           const name = el.querySelector(".irc7-column-name-input").value.trim();
           const type = el.querySelector(".irc7-column-type-select").value;
-          if (name) newColumns.push({ name, type, groupName: null });
+          if (name) {
+            newColumns.push({ name, type, groupName: null });
+            newRows.push(el);
+          }
           return;
         }
 
@@ -1063,7 +1165,10 @@
               .querySelector(".irc7-column-name-input")
               .value.trim();
             const type = row.querySelector(".irc7-column-type-select").value;
-            if (name) newColumns.push({ name, type, groupName });
+            if (name) {
+              newColumns.push({ name, type, groupName });
+              newRows.push(row);
+            }
           });
         }
       });
@@ -1076,6 +1181,10 @@
         });
         if (!res.ok) throw new Error("Save failed");
         const data = await res.json();
+        // Tag the new rows with their ids so they can be ordered below.
+        data.columns.forEach((c, i) => {
+          newRows[i].dataset.colId = c.id;
+        });
 
         if (data.allColumns) {
           // Adding to an existing group renumbers sort_order server-side,
@@ -1085,6 +1194,20 @@
         } else {
           renderColumnsBatch(data.columns);
         }
+      }
+
+      // 4. Apply the order shown in the modal, if it differs.
+      const orderedIds = Array.from(
+        manageList.querySelectorAll(".irc7-column-row[data-col-id]"),
+      ).map((row) => Number(row.dataset.colId));
+      if (orderedIds.join() !== columns.map((c) => c.id).join()) {
+        const res = await fetch("/irc/irc7/columns/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids: orderedIds }),
+        });
+        if (!res.ok) throw new Error("Reorder failed");
+        rerenderAllColumns((await res.json()).allColumns);
       }
 
       // Newly added columns would be hidden by an active filter -- reset it.
