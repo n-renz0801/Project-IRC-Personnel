@@ -880,9 +880,36 @@
   flex-direction: column;
   gap: 5px;
 
-  /* Vertical scrollbar, shown when the list is taller than the box */
-  scrollbar-width: thin;
-  scrollbar-color: #a8b8d8 transparent;
+}
+
+/* Vertical scrollbar, no arrow buttons. The gutter stays 12px (so nothing
+   shifts); the thumb looks thin and widens when hovered or dragged.
+   Don't add scrollbar-width / scrollbar-color here: Chromium would then
+   ignore these rules and draw the Windows scrollbar with arrows. */
+.irc2a-list::-webkit-scrollbar {
+  width: 12px;
+}
+
+.irc2a-list::-webkit-scrollbar-button {
+  display: none;
+}
+
+.irc2a-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.irc2a-list::-webkit-scrollbar-thumb {
+  background-color: #a8b8d8;
+  background-clip: padding-box;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  min-height: 40px;
+}
+
+.irc2a-list::-webkit-scrollbar-thumb:hover,
+.irc2a-list::-webkit-scrollbar-thumb:active {
+  background-color: #4a6fa5;
+  border-width: 1px;
 }
 
 .irc2a-empty {
