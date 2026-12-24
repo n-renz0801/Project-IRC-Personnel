@@ -314,8 +314,8 @@ _IRC7_ROWS_SEED = [
     ("109350", "Isaias S. Tapales ES", "Elementary", "II-B", "non-DEDP", "Very Large"),
     ("109351", "Jesus S. Cabarrus ES", "Elementary", "II-B", "DEDP", "Large"),
     ("109327", "Juan Sumulong ES", "Elementary", "II-A", "DEDP", "Very Large"),
-    ("109328", "Kaila ES", "Elementary", "II-A", "non-DEDP", "Medium"),
-    (None, "Kaila Integrated School", "Secondary", "TBC", "non-DEDP", "TBC"),
+    ("109328", "Kaila ES", "Elementary", "II-A", "non-DEDP", "Small"),
+    ("503067", "Kaila Integrated School", "Secondary", "TBC", "non-DEDP", "Medium"),
     ("109352", "Kaysakat ES", "Elementary", "II-G", "DEDP", "Small"),
     ("301421", "Kaysakat NHS", "JHS with SHS", "II-G", "non-DEDP", "Small"),
     ("230003", "Knights of Columbus ES", "Elementary", "II-A", "non-DEDP", "Medium"),
@@ -347,7 +347,7 @@ _IRC7_ROWS_SEED = [
     ("109359", "San Joseph ES", "Elementary", "II-G", "non-DEDP", "Small"),
     ("301427", "San Juan NHS", "JHS with SHS", "II-F", "non-DEDP", "Medium"),
     ("109340", "San Luis ES", "Elementary", "II-D", "non-DEDP", "Medium"),
-    (None, "San Luis NHS", "Secondary", "TBC", "non-DEDP", "TBC"),
+    ("306573", "San Luis NHS", "Secondary", "TBC", "non-DEDP", "Small"),
     ("301425", "San Roque NHS", "JHS with SHS", "II-A", "non-DEDP", "Very Large"),
     ("109360", "San Ysiro ES", "Elementary", "II-G", "non-DEDP", "Small"),
     ("109341", "Sapinit ES", "Elementary", "II-F", "non-DEDP", "Medium"),
@@ -401,11 +401,16 @@ def seed_irc7_rows():
         db.session.bulk_save_objects(new_rows)
         db.session.commit()
 
+    # School ID and classification can't be edited in the app, so existing
+    # rows take them from the seed list. Ticks and typed cells are untouched.
     seed_order = {(r[1], r[2]): i for i, r in enumerate(_IRC7_ROWS_SEED)}
     for row in db.session.query(IRC7Row).all():
         key = (row.school_name, row.curricular_offering)
         if key in seed_order:
             row.sort_order = seed_order[key]
+            seed = _IRC7_ROWS_SEED[seed_order[key]]
+            row.school_id_code = seed[0]
+            row.classification = seed[5]
     db.session.commit()
 
     return len(new_rows)
