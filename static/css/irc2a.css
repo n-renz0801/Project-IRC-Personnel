@@ -880,13 +880,9 @@
   flex-direction: column;
   gap: 5px;
 
-  /* Hide the scrollbar visually — mousewheel/touch scrolling still works */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* old Edge/IE */
-}
-
-.irc2a-list::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, new Edge */
+  /* Vertical scrollbar, shown when the list is taller than the box */
+  scrollbar-width: thin;
+  scrollbar-color: #a8b8d8 transparent;
 }
 
 .irc2a-empty {

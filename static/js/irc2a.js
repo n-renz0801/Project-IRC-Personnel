@@ -290,9 +290,8 @@
       list.appendChild(frag);
 
       els.empties[status].hidden = visible.length !== 0;
-      // Count badge reflects total in this column regardless of filters,
-      // so users always know the true tally.
-      els.counts[status].textContent = String(buckets[status].length);
+      // Count badge matches what's listed (level, DEDP and search filters).
+      els.counts[status].textContent = String(visible.length);
     });
 
     updateStats(buckets.provided);
