@@ -10,8 +10,9 @@
   };
 
   const style = el("style", "", `
-    .ch{--ce:rgb(180,83,9);--cs:rgb(4,120,87);--cols:minmax(120px,200px) minmax(80px,1fr) 90px 90px 70px;background:#f2f2f7;color:#1c1c1e;border-radius:24px;padding:20px;font-variant-numeric:tabular-nums}
-    .ch.ch-off{--ce:#25489F;--cs:#25489F;--cols:minmax(120px,200px) minmax(80px,1fr) 70px}
+    .ch{--ce:rgb(180,83,9);--cs:rgb(4,120,87);--cn:#636366;background:#f2f2f7;color:#1c1c1e;border-radius:24px;padding:14px;font-variant-numeric:tabular-nums}
+    .ch.ch-off{--ce:#25489F;--cs:#25489F}
+    .ch.ch-off .ch-track i{background:var(--cs)!important}
     .ch [hidden],.ch.ch-off .ch-lvl{display:none}
     .ch-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
     .ch-head h3{margin:0 auto 0 0;font-size:28px;font-weight:700;letter-spacing:-.5px;color:#1c1c1e}
@@ -20,7 +21,7 @@
     .ch-seg{display:flex;background:#e3e3e8;border-radius:13px;padding:3px}
     .ch .ch-seg button{background:transparent;color:#3a3a3c;min-height:34px}
     .ch .ch-seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-    .ch-body{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+    .ch-body{display:flex;flex-direction:column;gap:14px;margin-top:14px}
     .ch-cards{display:flex;flex-wrap:wrap;gap:16px}
     .ch-card{box-sizing:border-box;min-width:0;background:#fff;border-radius:22px;padding:20px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow-wrap:anywhere}
     .ch-cards>.ch-card{flex:1 1 260px}
@@ -34,24 +35,27 @@
     .ch-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600}
     .ch-e-text{color:var(--ce)}
     .ch-s-text{color:var(--cs)}
-    .ch-row{display:grid;grid-template-columns:var(--cols);column-gap:16px;align-items:center}
-    .ch-row>div{min-width:0}
-    .ch-row+.ch-row{border-top:1px solid #e5e5ea;padding:12px 0}
-    .ch-title{padding-bottom:10px;font-size:12px;color:#636366}
-    .ch-title>div:first-child{grid-column:span 2}
-    .ch-title h4{margin:0;font-size:17px;font-weight:700;color:#1c1c1e}
-    .ch-r{text-align:right}
-    .ch-dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
-    .ch-label{font-size:15px;font-weight:500}
+    .ch-card.ch-group{padding:16px 22px 7px}
+    .ch-title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;padding-bottom:12px}
+    .ch-title h4{margin:0;font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.15;color:#1c1c1e}
+    .ch-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13px;font-weight:600}
+    .ch-dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px}
+    .ch-sum{margin-left:auto;text-align:right;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+    .ch-sum small,.ch-share small{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:#636366}
+    .ch-row{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 100px;grid-template-areas:"name bar share";gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid #e5e5ea}
+    .ch-label{grid-area:name;font-size:14px;font-weight:600;color:#48484a}
+    .ch-graph{grid-area:bar;min-width:0}
+    .ch-bar{height:34px;border-radius:10px;overflow:hidden;background:#efeff4}
+    .ch-bar .ch-fill{height:100%;min-width:8px;border-radius:10px}
+    .ch-split{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:5px;font-size:12px;font-weight:600}
+    .ch-share{grid-area:share;text-align:right;font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
     .ch-note{font-size:12px;color:#6e6e73}
-    .ch-val{text-align:right;font-size:16px;font-weight:600}
-    .ch-total{text-align:right;font-size:22px;font-weight:700}
     @media (max-width:640px){
-      .ch{padding:12px;--cols:minmax(0,1fr) 56px 56px 52px}
-      .ch.ch-off{--cols:minmax(0,1fr) 60px}
+      .ch{padding:10px}
       .ch-card{padding:16px}
-      .ch-row .ch-track{display:none}
-      .ch-title>div:first-child{grid-column:auto}
+      .ch-card.ch-group{padding:14px 14px 5px}
+      .ch-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name share" "bar bar"}
+      .ch-share{font-size:22px}
     }
   `);
 
@@ -133,44 +137,95 @@
     return c;
   }
 
-  // Aligned table for a column group. The column headings act as the legend.
+  // "40%" style text; a small non-zero share never reads as 0%.
+  function share(n, total) {
+    if (!total || n <= 0) return "0%";
+    const p = (n / total) * 100;
+    if (p < 1) return "<1%";
+    if (p > 99 && n < total) return ">99%";
+    return Math.round(p) + "%";
+  }
+
+  // Elementary and secondary shares of t.all, as [text, color variable].
+  function levelShares(t) {
+    const rest = Math.round((t.all - t.E - t.S) * 100) / 100;
+    const e = share(t.E, t.all);
+    let s = share(t.S, t.all);
+    // Keep the pair adding up to 100% when both would round up.
+    if (!rest && /^\d+%$/.test(e) && /^\d+%$/.test(s)) s = 100 - parseInt(e, 10) + "%";
+    const list = [
+      [`Elementary ${e} (${fmt(t.E)})`, "--ce"],
+      [`Secondary ${s} (${fmt(t.S)})`, "--cs"],
+    ];
+    if (rest > 0) list.push([`No level ${share(rest, t.all)} (${fmt(rest)})`, "--cn"]);
+    return list;
+  }
+
+  function levelLine(cls, t, dots) {
+    const line = el("div", `${cls} ch-lvl`);
+    levelShares(t).forEach(([text, color]) => {
+      const item = el("span");
+      if (dots) {
+        const dot = el("span", "ch-dot");
+        dot.style.background = `var(${color})`;
+        item.appendChild(dot);
+      } else {
+        item.style.color = `var(${color})`;
+      }
+      item.append(text);
+      line.appendChild(item);
+    });
+    return line;
+  }
+
+  // Grouped columns: each bar's length is that column's share of the group.
   function groupCard(name, cols, data) {
     const total = data.rows.length;
     const list = cols.map((col) => ({ col, t: stats(col, data) }));
-    const max = Math.max(0, ...list.filter((x) => !isBox(x.col)).map((x) => x.t.all));
-    const c = el("div", "ch-card");
+    // The group total counts number columns only; ticks are not amounts.
+    const sum = { all: 0, E: 0, S: 0 };
+    const hasNumbers = cols.some((col) => !isBox(col));
+    list.forEach(({ col, t }) => {
+      if (isBox(col)) return;
+      sum.all += t.all;
+      sum.E += t.E;
+      sum.S += t.S;
+    });
 
-    const title = el("div", "ch-row ch-title");
+    const c = el("div", "ch-card ch-group");
+    const title = el("div", "ch-title");
     const heading = el("div");
     heading.appendChild(el("h4", "", name));
-    if (cols.every(isBox)) heading.appendChild(el("div", "", `Out of ${total} entries`));
-    const level = (color, text) => {
-      const d = el("div", "ch-r ch-lvl");
-      const dot = el("span", "ch-dot");
-      dot.style.background = `var(${color})`;
-      d.append(dot, text);
-      return d;
-    };
-    title.append(heading, level("--ce", "Elem."), level("--cs", "Sec."), el("div", "ch-r", "Total"));
+    if (sum.all > 0) heading.appendChild(levelLine("ch-legend", sum, true));
+    if (cols.some(isBox)) {
+      heading.appendChild(el("div", "ch-note", `Ticked columns are out of ${total} entries`));
+    }
+    title.appendChild(heading);
+    if (hasNumbers) {
+      const figure = el("div", "ch-sum", fmt(sum.all));
+      figure.appendChild(el("small", "", "group total"));
+      title.appendChild(figure);
+    }
     c.appendChild(title);
 
     list.forEach(({ col, t }) => {
+      const whole = isBox(col) ? total : sum.all;
+      const bar = el("div", "ch-bar");
+      if (t.all > 0 && whole > 0) {
+        const fill = track(t, t.all);
+        fill.classList.add("ch-fill");
+        fill.style.width = Math.min(100, (t.all / whole) * 100) + "%";
+        bar.appendChild(fill);
+      }
+      const graph = el("div", "ch-graph");
+      graph.appendChild(bar);
+      if (t.all > 0) graph.appendChild(levelLine("ch-split", t, false));
+
+      const figure = el("div", "ch-share", share(t.all, whole));
+      figure.appendChild(el("small", "", isBox(col) ? `${t.all} of ${total}` : fmt(t.all)));
+
       const row = el("div", "ch-row");
-      const label = el("div");
-      label.append(
-        el("div", "ch-label", col.name),
-        el("div", "ch-note", isBox(col)
-          ? `${pct(t.all, total)}% ticked`
-          : `${t.count} ${t.count === 1 ? "entry" : "entries"}`),
-      );
-      const value = (n, cls) => el("div", `ch-val ch-lvl ${n ? cls : "ch-note"}`, n ? fmt(n) : "\u2013");
-      row.append(
-        label,
-        track(t, isBox(col) ? total : max),
-        value(t.E, "ch-e-text"),
-        value(t.S, "ch-s-text"),
-        el("div", "ch-total", fmt(t.all)),
-      );
+      row.append(el("div", "ch-label", col.name), graph, figure);
       c.appendChild(row);
     });
     return c;
