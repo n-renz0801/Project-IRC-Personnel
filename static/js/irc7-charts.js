@@ -32,7 +32,7 @@
     .ch-off .ch-track{gap:0}
     .ch-track i{display:block;height:100%;background:var(--ce)}
     .ch-track i.ch-s{background:var(--cs)}
-    .ch-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600}
+    .ch-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600}
     .ch-e-text{color:var(--ce)}
     .ch-s-text{color:var(--cs)}
     .ch-card.ch-group{padding:16px 22px 7px}
@@ -128,12 +128,8 @@
     big.appendChild(el("small", "", isBox(col)
       ? `${t.all} of ${total} ticked`
       : t.count ? `from ${t.count} ${t.count === 1 ? "entry" : "entries"}` : "no values yet"));
-    const foot = el("div", "ch-foot ch-lvl");
-    foot.append(
-      el("span", "ch-e-text", `Elementary ${fmt(t.E)}`),
-      el("span", "ch-s-text", `Secondary ${fmt(t.S)}`),
-    );
-    c.append(el("div", "ch-name", col.name), big, track(t, isBox(col) ? total : t.all), foot);
+    c.append(el("div", "ch-name", col.name), big, track(t, isBox(col) ? total : t.all));
+    if (t.all > 0) c.appendChild(levelLine("ch-foot", t, false));
     return c;
   }
 
