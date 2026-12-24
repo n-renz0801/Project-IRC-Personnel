@@ -25,7 +25,9 @@
     .ch-body{display:flex;flex-direction:column;gap:11px;margin-top:14px;zoom:.9}
     .ch-card{box-sizing:border-box;min-width:0;background:#fff;border-radius:22px;padding:20px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow-wrap:anywhere}
     .ch-track{display:flex;gap:2px;overflow:hidden;background:#ececf0}
-    .ch-off .ch-track{gap:0}
+    .ch-track{transition:gap .5s ease .25s}
+    .ch-off .ch-track{gap:0;transition:none}
+    @media (prefers-reduced-motion:reduce){.ch-track{transition:none}}
     .ch-track i{display:block;height:100%;background:var(--ce)}
     .ch-track i.ch-s{background:var(--cs)}
     .ch-e-text{color:var(--ce)}
@@ -276,8 +278,52 @@
     levelBtn.setAttribute("aria-pressed", String(byLevel));
     combinedBtn.setAttribute("aria-pressed", String(!byLevel));
   }
-  combinedBtn.onclick = () => setView(false);
-  levelBtn.onclick = () => setView(true);
+  // Switch views with motion: each bar is coloured left to right (elementary,
+  // then secondary), splits apart, and its legend opens. Bars start in turn.
+  function animateView(byLevel) {
+    if (card.classList.contains("ch-off") !== byLevel) return; // already there
+    const segs = () => [...body.querySelectorAll(".ch-track i")];
+    const lines = [...body.querySelectorAll(".ch-lvl")];
+    [...segs(), ...lines].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+    const before = new Map(segs().map((n) => [n, getComputedStyle(n).backgroundColor]));
+    setView(byLevel);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ease = "cubic-bezier(.32,.72,0,1)";
+    const wait = (i) => Math.min(i * 55, 500);
+    body.querySelectorAll(".ch-track").forEach((bar, i) => {
+      bar.style.transitionDelay = wait(i) + 260 + "ms"; // divide on this bar's turn
+      [...bar.children].forEach((n, part) => {
+        const from = before.get(n);
+        const to = getComputedStyle(n).backgroundColor;
+        if (!byLevel) {
+          n.animate([{ backgroundColor: from }, { backgroundColor: to }], { duration: 260, easing: "ease" });
+          return;
+        }
+        const image = `linear-gradient(90deg,${to} 50%,${from} 50%)`;
+        n.animate(
+          [{ backgroundImage: image, backgroundSize: "200% 100%", backgroundPosition: "100% 0" },
+           { backgroundImage: image, backgroundSize: "200% 100%", backgroundPosition: "0% 0" }],
+          { duration: 420, delay: wait(i) + part * 260, easing: ease, fill: "backwards" });
+      });
+    });
+
+    lines.forEach((line, i) => {
+      line.style.display = "flex"; // stays visible while it closes
+      line.style.overflow = "hidden";
+      const shut = { height: "0px", marginTop: "0px", opacity: 0 };
+      const full = { height: line.offsetHeight + "px", marginTop: getComputedStyle(line).marginTop, opacity: 1 };
+      const anim = line.animate(byLevel ? [shut, full] : [full, shut], byLevel
+        ? { duration: 450, delay: wait(i) + 200, easing: ease, fill: "backwards" }
+        : { duration: 260, easing: ease, fill: "forwards" });
+      anim.onfinish = () => {
+        line.style.display = line.style.overflow = "";
+        anim.cancel();
+      };
+    });
+  }
+  combinedBtn.onclick = () => animateView(false);
+  levelBtn.onclick = () => animateView(true);
   setView(true);
 
   toggle.onclick = () => {
