@@ -1121,8 +1121,7 @@ class IRC9Entry(db.Model):
 # from the Home page and intentionally untouched by any tab's Reset, since
 # it's not part of any report's data -- just who's signing it.
 #
-# "Checked by" is NOT stored here -- it's a fixed name/position that never
-# changes, so it's hardcoded directly in base.html's footer instead.
+# "Checked by" has its own row (see ReportChecker below).
 # ---------------------------------------------------------------------------
 class ReportPreparer(db.Model):
     __tablename__ = "report_preparer"
@@ -1130,6 +1129,22 @@ class ReportPreparer(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), nullable=False, default="")
     position = db.Column(db.String(255), nullable=False, default="")
+
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+# ---------------------------------------------------------------------------
+# "Checked by" name and position, shared by every report page and its printout. Single
+# global row, not year-scoped and never touched by any tab's Reset.
+# ---------------------------------------------------------------------------
+class ReportChecker(db.Model):
+    __tablename__ = "report_checker"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False, default="")
+    position = db.Column(
+        db.String(255), nullable=False, default="SGOD Chief", server_default="SGOD Chief"
+    )
 
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

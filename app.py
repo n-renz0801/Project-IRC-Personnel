@@ -35,6 +35,7 @@ from models import (
     IRC8C_SLOTS,
     IRC9Entry,
     ReportPreparer,
+    ReportChecker,
     IRC8AApprovingAuthority,
     IRC8AReportHeader,
     ReportSignatoryDate,
@@ -845,6 +846,59 @@ def _get_preparer():
         db.session.add(preparer)
         db.session.commit()
     return preparer
+
+
+# Name used until the user changes it.
+DEFAULT_CHECKED_BY_NAME = "DR. JONATHAN P. DOMINGO"
+
+
+def _ensure_checker_columns():
+    """Adds report_checker.position to databases created before it existed
+    (db.create_all() never adds columns to an existing table)."""
+    from sqlalchemy import inspect, text
+    columns = {c["name"] for c in inspect(db.engine).get_columns("report_checker")}
+    if "position" not in columns:
+        db.session.execute(
+            text("ALTER TABLE report_checker ADD COLUMN position VARCHAR(255) NOT NULL DEFAULT 'SGOD Chief'")
+        )
+        db.session.commit()
+
+
+def _get_checker():
+    """Single global row holding the 'Checked by' name and position (see
+    ReportChecker in models.py). Created lazily with the defaults."""
+    _ensure_checker_columns()
+    checker = ReportChecker.query.first()
+    if checker is None:
+        checker = ReportChecker(name=DEFAULT_CHECKED_BY_NAME)
+        db.session.add(checker)
+        db.session.commit()
+    return checker
+
+
+@app.context_processor
+def inject_checked_by():
+    """Makes the saved name and position available to every template."""
+    checker = _get_checker()
+    return {"checked_by_name": checker.name, "checked_by_position": checker.position}
+
+
+@app.route("/api/checked-by", methods=["GET"])
+def get_checked_by():
+    checker = _get_checker()
+    return jsonify({"name": checker.name, "position": checker.position}), 200
+
+
+@app.route("/api/checked-by", methods=["POST"])
+def save_checked_by():
+    """Accepts "name" and/or "position"; a field left out is not changed."""
+    data = request.get_json(silent=True) or {}
+    checker = _get_checker()
+    for field in ("name", "position"):
+        if field in data:
+            setattr(checker, field, (data[field] or "").strip())
+    db.session.commit()
+    return jsonify({"name": checker.name, "position": checker.position}), 200
 
 
 def _get_irc8a_approving_authority():

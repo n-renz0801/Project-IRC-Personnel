@@ -245,9 +245,15 @@
 
   // --- Fixed text taken from the printed form -- edit here if needed ---
   const PRINT_MFO = "Basic Education Sector";
-  // Same hardcoded "Checked by" signatory as base.html's report footer.
-  const PRINT_SUPERIOR_NAME = "DR. JONATHAN P. DOMINGO";
-  const PRINT_SUPERIOR_POSITION = "SGOD Chief";
+  // Same "Checked by" signatory as base.html's report footer.
+  const superiorName = () => {
+    const el = document.querySelector(".checked-by-name-input");
+    return el ? el.value.trim().toUpperCase() : "";
+  };
+  const superiorPosition = () => {
+    const el = document.querySelector(".checked-by-position-input");
+    return el ? el.value.trim() : "";
+  };
   const PRINT_AGREEMENT_TEXT =
     "The signatures below confirm that the employee and his/her superior have agreed on content of this appraisal form and the performance rating.";
 
@@ -465,7 +471,7 @@
       </div>
       <table class="p8-sig">
         <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
-        <tr>${cell("Name of Employee:", employee, employeePos)}${cell("Name of Superior:", PRINT_SUPERIOR_NAME, PRINT_SUPERIOR_POSITION)}</tr>
+        <tr>${cell("Name of Employee:", employee, employeePos)}${cell("Name of Superior:", superiorName(), superiorPosition())}</tr>
         <tr><td class="p8-sig-row">Signature:</td><td class="p8-sig-row">Signature:</td></tr>
         <tr><td class="p8-date-row">Date: ${escapeHtml(pDate(printCache.dates.prepared_by))}</td><td class="p8-date-row">Date: ${escapeHtml(pDate(printCache.dates.checked_by))}</td></tr>
       </table>`;

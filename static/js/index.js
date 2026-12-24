@@ -199,6 +199,86 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
+  // ---------- Report Signatory: "Checked by" name and position ----------
+  // Shared by every page. Saved as you type; other open pages pick the
+  // change up right away (BroadcastChannel) or on the next poll/focus.
+  var checkedByChannel =
+    typeof BroadcastChannel === "function"
+      ? new BroadcastChannel("sgod-checked-by")
+      : null;
+  var checkedByRefreshers = [];
+
+  function refreshCheckedBy() {
+    checkedByRefreshers.forEach(function (refresh) {
+      refresh();
+    });
+  }
+
+  function linkCheckedByField(field) {
+    var input = document.querySelector(".checked-by-" + field + "-input");
+    if (!input) return;
+    var timer = null;
+    var dirty = false; // typed but not yet saved
+
+    function save() {
+      clearTimeout(timer);
+      if (!dirty) return;
+      dirty = false;
+      var body = {};
+      body[field] = input.value.trim();
+      fetch("/api/checked-by", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        keepalive: true, // still sent if the page is being left
+      })
+        .then(function (res) {
+          if (res.ok && checkedByChannel) checkedByChannel.postMessage(field);
+        })
+        .catch(function () {
+          dirty = true; // retry on the next blur
+        });
+    }
+
+    checkedByRefreshers.push(function () {
+      fetch("/api/checked-by", { cache: "no-store" })
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (data) {
+          // Never overwrite what the user is typing.
+          if (!dirty && document.activeElement !== input) {
+            input.value = data[field] || "";
+          }
+        })
+        .catch(function () {
+          /* keep the current value */
+        });
+    });
+
+    input.addEventListener("input", function () {
+      dirty = true;
+      clearTimeout(timer);
+      timer = setTimeout(save, 600);
+    });
+    input.addEventListener("blur", save);
+    window.addEventListener("pagehide", save);
+  }
+
+  linkCheckedByField("name");
+  linkCheckedByField("position");
+
+  if (checkedByRefreshers.length) {
+    window.addEventListener("pageshow", refreshCheckedBy);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refreshCheckedBy();
+    });
+    setInterval(function () {
+      if (!document.hidden) refreshCheckedBy();
+    }, 10000);
+    if (checkedByChannel) checkedByChannel.onmessage = refreshCheckedBy;
+  }
+
   // ---------- Report Signatory: date pickers ----------
   // One of these renders under each signatory's position on every
   // IRC1a-IRC9 page (Prepared by / Checked by, plus Approving Authority

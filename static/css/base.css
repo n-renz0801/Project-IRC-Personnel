@@ -359,6 +359,28 @@ nav ul li a.active::after {
   margin: 0;
 }
 
+/* Editable "Checked by" position, styled like .report-signatory-position. */
+.report-signatory-position-input {
+  display: block;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+.report-signatory-position-input:hover {
+  border-bottom-color: var(--border);
+}
+
+.report-signatory-position-input:focus {
+  outline: none;
+  border-bottom-color: var(--navy);
+}
+
 /* IRC8A's "Approving Authority" name -- a real input instead of a plain
    <p>, since it's typed in on this page rather than sourced from Home
    (see #irc8aApprovingAuthorityName in base.html / index.js). Sized and
@@ -663,7 +685,8 @@ textarea[readonly] {
     font-size: 9.5px !important;
   }
 
-  .report-signatory-position {
+  .report-signatory-position,
+  .report-signatory-position-input {
     font-size: 8px !important;
   }
 

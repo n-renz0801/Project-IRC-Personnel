@@ -689,12 +689,17 @@
   const printBtn = document.getElementById("irc8c-pdf-btn");
   if (printRoot) document.body.appendChild(printRoot);
 
-  // "Checked by" is fixed on the page itself (see irc8c.html), so it's
-  // fixed here too. Keep the name in sync with that markup; the position
-  // is worded the way the printed sheet words it.
+  // "Checked by" name and position are read from the inputs on the page
+  // (see irc8c.html).
   const PRINT_CHECKED_BY = {
-    name: "DR. JONATHAN P. DOMINGO",
-    position: "CHIEF SGOD",
+    get name() {
+      const el = document.querySelector(".checked-by-name-input");
+      return el ? el.value.trim() : "";
+    },
+    get position() {
+      const el = document.querySelector(".checked-by-position-input");
+      return el ? el.value.trim() : "";
+    },
   };
 
   // Abbreviation the printed sheet shows for the adjectival rating.

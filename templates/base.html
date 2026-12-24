@@ -85,8 +85,8 @@
            instead of down here. Hidden on Home, which has no report to
            sign. "Prepared by" is populated client-side from /api/preparer
            (see index.js) so it always reflects whatever was last saved on
-           the Home page. "Checked by" never changes, so it's hardcoded
-           here. -->
+           the Home page. The "Checked by" name and position
+           are editable and shared by every page. -->
       {% if active_tab and active_tab.id != 'irc8c' %}
       <!-- Small reusable snippet for the calendar-date control shown under
            each signatory's position (see /api/signatory-date/<tab>/<role>
@@ -142,8 +142,24 @@
                 <i class="ti ti-user"></i>
               </span>
               <div class="report-signatory-info">
-                <p class="report-signatory-name">DR. JONATHAN P. DOMINGO</p>
-                <p class="report-signatory-position">SGOD Chief</p>
+                <input
+                  type="text"
+                  class="report-signatory-name-input checked-by-name-input"
+                  value="{{ checked_by_name }}"
+                  placeholder="Full name"
+                  aria-label="Checked by name"
+                  maxlength="255"
+                  autocomplete="off"
+                />
+                <input
+                  type="text"
+                  class="report-signatory-position-input checked-by-position-input"
+                  value="{{ checked_by_position }}"
+                  placeholder="Position"
+                  aria-label="Checked by position"
+                  maxlength="255"
+                  autocomplete="off"
+                />
                 {{ signatory_date('checked_by', 'Checked by') }}
               </div>
             </div>
