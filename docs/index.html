@@ -99,6 +99,8 @@ h1{margin:0;font:900 clamp(36px,min(5.6vw,9vh),78px)/.95 var(--fh);letter-spacin
 .tg{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .3s}.tg:hover{background:rgba(255,255,255,.55)}
 .view{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column}.view[hidden]{display:none}
 .view{zoom:.9}
+.pv{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto}.pv:empty{display:none}
+.pv div{display:flex;gap:6px}.cmp .pv input{font-size:14px;padding:7px 12px;border-radius:12px;background:rgba(47,107,255,.09)}.pv button{padding:0 10px;font-size:18px}
 input,textarea{-webkit-user-select:text;user-select:text}
 .cmp{flex:none;position:relative;margin:2px 2px 12px;padding:14px 16px 12px;border-radius:22px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(10,18,48,.04);transition:box-shadow .3s}
 .cmp:focus-within{box-shadow:0 0 0 3px rgba(0,51,160,.2)}
@@ -421,11 +423,40 @@ function openLb(u) {
 }
 const pathOf = u => { const i = u.indexOf("/" + BUCKET + "/"); return i < 0 ? null : decodeURIComponent(u.slice(i + BUCKET.length + 2).split("?")[0]); };
 
+const pv = document.createElement("div"); pv.className = "pv"; $("ths").before(pv);
+let busy = false;
+const tasksNow = () => [...pv.querySelectorAll("input")].map(x => x.value.trim()).filter(x => x.length > 2);
+const label = () => { const n = tasksNow().length; $("fsend").textContent = n ? "Send " + n + (n > 1 ? " tasks" : " task") : "Send"; };
+const clearPv = () => { pv.textContent = ""; };
+function showPv(list) {
+  clearPv();
+  list.forEach(x => {
+    const row = document.createElement("div"), i = document.createElement("input"), b = document.createElement("button");
+    i.value = x.slice(0, 500); i.maxLength = 500; i.setAttribute("aria-label", "Task"); i.oninput = label;
+    i.onkeydown = ev => { if (ev.key === "Enter") ev.preventDefault(); };
+    b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Remove task");
+    b.onclick = () => { row.remove(); label(); };
+    row.append(i, b); pv.append(row);
+  });
+  label(); note("Check the tasks, then send.");
+}
+$("fmsg").addEventListener("input", () => { if (pv.firstChild) { clearPv(); $("fsend").textContent = "Send"; note(NOTE); } });
+
 $("cmp").onsubmit = async e => {
   e.preventDefault();
   const m = $("fmsg").value.trim(), n = $("fnm").value.trim();
   if (m.length < 3 || $("cmp").website.value) return;
-  if (coolLeft() > 0) return;
+  if (coolLeft() > 0 || busy) return;
+  if (sb && !pv.firstChild) {
+    busy = true; clearInterval(ct); $("fsend").disabled = true; $("fsend").textContent = "Reading…";
+    let list = [];
+    try { const { data, error } = await sb.functions.invoke("split-feedback", { body: { message: m } }); if (!error) list = data.tasks || []; } catch {}
+    busy = false; $("fsend").disabled = false; $("fsend").textContent = "Send";
+    if ($("fmsg").value.trim() !== m) return;
+    if (list.length > 1) return showPv(list);
+  }
+  const msgs = pv.firstChild ? tasksNow() : [m];
+  if (!msgs.length) return;
   let urls = [];
   if (sb) {
     clearInterval(ct); $("fsend").disabled = true; $("fsend").textContent = imgs.length ? "Uploading…" : "Sending…";
@@ -438,7 +469,7 @@ $("cmp").onsubmit = async e => {
         return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
       }));
     } catch { if (up.length) sb.storage.from(BUCKET).remove(up).catch(() => {}); return flash("Upload failed"); }
-    const { error } = await sb.from("feedback").insert({ name: n || null, message: m, images: urls });
+    const { error } = await sb.from("feedback").insert(msgs.map((x, i) => ({ name: n || null, message: x, images: i ? [] : urls })));
     if (error) { if (urls.length) sb.storage.from(BUCKET).remove(urls.map(pathOf).filter(Boolean)).catch(() => {}); return flash("Try again"); }
     clearImgs(true);
   } else {
@@ -446,7 +477,7 @@ $("cmp").onsubmit = async e => {
     clearImgs(false);
   }
   try { localStorage.setItem("fbT", Date.now()); } catch {}
-  $("fmsg").value = ""; $("fmsg").oninput(); flash("Thank you!"); flt = "all";
+  clearPv(); note(NOTE); $("fmsg").value = ""; $("fmsg").oninput(); flash("Thank you!"); flt = "all";
   document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-selected", x.dataset.f === "all")); load();
 };
 const TRASH = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5"/></svg>`;
