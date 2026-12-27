@@ -59,6 +59,22 @@
       .ch-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name share" "bar bar"}
       .ch-sum,.ch-share{font-size:22px}
     }
+    /* Save to PDF: always print the charts, even when hidden on screen, in
+       the view picked with the Combined / By level toggle. */
+    @media print{
+      #irc7-charts{margin:0 0 12px!important}
+      #irc7-charts:has(.ch-none){display:none}
+      #irc7-charts:not(:has(.ch-none)) ~ .irc7-flow{break-before:page}
+      .ch{padding:0;background:none;border-radius:0}
+      .ch .ch-seg,.ch .ch-head button{display:none}
+      .ch-head h3{font-size:16px}
+      .ch .ch-body,.ch .ch-body[hidden]{display:flex;margin-top:8px;zoom:.57}
+      .ch-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .ch-card{box-shadow:none;border:1px solid #d8dce6;break-inside:avoid}
+      .ch-row{break-inside:avoid}
+      .ch-title{break-inside:avoid;break-after:avoid}
+      .ch-track{transition:none}
+    }
   `);
 
   const card = el("div", "ch");
@@ -239,7 +255,7 @@
     body.replaceChildren();
     const cols = data.columns.filter((c) => isBox(c) || c.type === "number");
     if (!cols.length) {
-      body.appendChild(el("div", "ch-card", "Add a checkbox or number column to see charts."));
+      body.appendChild(el("div", "ch-card ch-none", "Add a checkbox or number column to see charts."));
       return;
     }
 
@@ -259,8 +275,8 @@
     groups.forEach((list, name) => body.appendChild(groupCard(name, list, data)));
   }
 
+  // Drawn even while hidden on screen, so the charts are ready to print.
   async function render() {
-    if (!open) return;
     const ticket = ++latest;
     try {
       const res = await fetch(`/irc/irc7/data?year=${new Date().getFullYear()}`);
@@ -337,13 +353,38 @@
 
   // Redraw after any successful IRC7 save, edit or delete.
   const original = window.fetch;
+  const saving = new Set();
   window.fetch = async (...args) => {
-    const res = await original(...args);
     const method = (args[1] && args[1].method) || "GET";
-    if (String(args[0]).startsWith("/irc/irc7/") && method !== "GET") {
+    const isSave = String(args[0]).startsWith("/irc/irc7/") && method !== "GET";
+    const request = original(...args);
+    if (!isSave) return request;
+    saving.add(request);
+    try {
+      return await request;
+    } finally {
+      saving.delete(request);
       clearTimeout(timer);
       timer = setTimeout(render, 300);
     }
-    return res;
   };
+
+  // Used by Save to PDF (irc7.js): wait for saves in flight, then redraw.
+  window.irc7Charts = {
+    async refresh() {
+      await Promise.allSettled([...saving]);
+      clearTimeout(timer);
+      await render();
+    },
+  };
+
+  // Printing in the middle of a view switch: jump to its end state.
+  window.addEventListener("beforeprint", () => {
+    body.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    body.querySelectorAll(".ch-lvl").forEach((line) => {
+      line.style.display = line.style.overflow = "";
+    });
+  });
+
+  render();
 })();

@@ -1945,7 +1945,8 @@ textarea.irc7-cell-input--paragraph {
   header,
   nav,
   .irc7-header-actions,
-  .irc7-toolbar-actions {
+  .irc7-toolbar-actions,
+  .irc7-filterbar {
     display: none !important;
   }
 
@@ -2153,6 +2154,12 @@ textarea.irc7-cell-input--paragraph {
     padding: 3px 4px !important;
   }
 
+  /* Compact body rows with a little breathing room. */
+  .irc7-table tbody td {
+    padding: 5px 4px !important;
+    line-height: 1.3;
+  }
+
   .irc7-totals-label {
     padding-right: 8px;
   }
@@ -2191,6 +2198,9 @@ textarea.irc7-cell-input--paragraph {
     box-shadow: none !important;
     padding: 0 !important;
     width: 100% !important;
+    /* Drops the on-screen minimum, which made every printed row tall. */
+    min-height: 0 !important;
+    line-height: 1.3 !important;
     text-align: center;
   }
 
@@ -2209,6 +2219,31 @@ textarea.irc7-cell-input--paragraph {
     margin: 0 auto !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  /* The on-screen cell tint is a semi-transparent gradient. Chromium turns
+     each one into its own full bitmap when printing (one per cell), which
+     left the print preview loading for ages. A flat background-color looks
+     the same and prints as a plain fill. */
+  .irc7-table tbody td.irc7-editable-cell,
+  .irc7-table tfoot td.irc7-totals-cell {
+    background-image: none !important;
+  }
+
+  .irc7-table tbody td.irc7-editable-cell {
+    background-color: color-mix(
+      in srgb,
+      var(--gc, #475569) 7%,
+      transparent
+    ) !important;
+  }
+
+  .irc7-table tfoot td.irc7-totals-cell {
+    background-color: color-mix(
+      in srgb,
+      var(--gc, #475569) 7%,
+      #eef2f8
+    ) !important;
   }
 
   /* Avoid splitting a table row awkwardly across a page break. */

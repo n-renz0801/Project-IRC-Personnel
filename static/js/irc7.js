@@ -1632,7 +1632,18 @@
   // the page to 13x8.5in "long" bond paper in landscape, and scales
   // fonts/padding down to fit. document.title is swapped briefly since
   // most browsers suggest it as the default "Save as PDF" filename.
-  function saveToPdf() {
+  async function saveToPdf() {
+    // The PDF includes the charts, so let them catch up with any cell that
+    // was edited right before this click.
+    if (window.irc7Charts) {
+      pdfBtn.disabled = true;
+      try {
+        await window.irc7Charts.refresh();
+      } finally {
+        pdfBtn.disabled = false;
+      }
+    }
+
     const previousTitle = document.title;
     document.title = `IRC7 SGOD Dashboard Data ${new Date().getFullYear()}`;
 
